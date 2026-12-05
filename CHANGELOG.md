@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.0](https://github.com/wilmarques/quick-chat/compare/v1.5.0...v1.6.0) (2026-12-05)
+
+
+### Features
+
+* add Open in Telegram button ([#16](https://github.com/wilmarques/quick-chat/issues/16)) ([b9a3ac7](https://github.com/wilmarques/quick-chat/commit/b9a3ac70679867b58644164b5f2af7d90e6ea321))
+
 ## [1.5.0](https://github.com/wilmarques/quick-chat/compare/v1.4.0...v1.5.0) (2026-11-05)
 
 
