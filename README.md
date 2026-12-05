@@ -24,9 +24,12 @@ Type (or paste) the number you want to chat with and let the magic happen 🙂.
 
 The Build and Release workflow publishes the signed Android App Bundle directly
 to Google Play **Internal testing** when a Release Please release is created.
-Pull requests and ordinary pushes only build and test; they never publish.
+Pages waits for both release builds to succeed. Once Pages deploys, the workflow
+submits the matching Android bundle to Google Play. If Play fails, use **Re-run
+failed jobs** on that workflow run to retry with the signed artifact.
+Pull requests and ordinary pushes only build and test.
 The APK and AAB remain available as the `android-release` workflow artifact.
-For release builds, Android checks out the source SHA reported by Release Please,
+For release builds, both platforms check out the source SHA reported by Release Please,
 so the uploaded bundle is built from the release tag's exact commit. If Release
 Please omits that SHA, the release build fails instead of using the triggering
 commit. Pull requests and non-release pushes keep the default event checkout.
@@ -46,7 +49,11 @@ commit. Pull requests and non-release pushes keep the default event checkout.
 3. Enable the [IAM Service Account Credentials API](https://console.cloud.google.com/apis/library/iamcredentials.googleapis.com)
    and grant the service account **Service Account Token Creator** on itself,
    as required by [Google's authentication action](https://github.com/google-github-actions/auth#inputs-service-account-key-json)
-   to mint an access token. Create a JSON key for this service account.
+   to mint an access token. On the service account's **Keys** tab, select
+   **Add key → Create new key → JSON** and download the file. If a release
+   fails during authentication with `SERVICE_DISABLED`, open the activation
+   link in the job log, enable the named API in that project, allow a few
+   minutes for activation, and re-run the failed job using the existing key.
 4. Add these [repository Actions secrets](https://github.com/wilmarques/quick-chat/settings/secrets/actions):
 
    | Secret | Value |

@@ -55,6 +55,7 @@ jobs:
       - name: Checkout (actions/checkout v7.0.1)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          ref: ${{ needs.release.outputs.sha || github.sha }}
           persist-credentials: false
 
       - name: Set up Flutter
@@ -172,7 +173,7 @@ jobs:
 
   deploy-android:
     name: Deploy Android to Google Play (internal)
-    needs: [release, build-android]
+    needs: [release, deploy, build-android]
     if: needs.release.outputs.release_created == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -327,7 +328,7 @@ jobs:
           echo "Published version code $version_code to Google Play internal testing."
 
   deploy:
-    needs: [release, build]
+    needs: [release, build, build-android]
     if: needs.release.outputs.release_created == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
