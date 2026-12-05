@@ -22,10 +22,11 @@ Type (or paste) the number you want to chat with and let the magic happen 🙂.
 
 ## Android deployment
 
-The Build and Release workflow publishes the signed Android App Bundle directly
-to Google Play **Internal testing** when a Release Please release is created.
-Pages waits for both release builds to succeed. Once Pages deploys, the workflow
-submits the matching Android bundle to Google Play. If Play fails, use **Re-run
+When Release Please creates a release, Pages waits for both release builds to
+succeed. Once Pages deploys, the workflow saves the matching signed Android
+bundle on Google Play’s **Internal testing** track. To submit it, open
+**Play Console → Quick Chat → Publishing overview**, check the pending changes,
+and select **Send changes for review**. If Play fails, use **Re-run
 failed jobs** on that workflow run to retry with the signed artifact.
 Pull requests and ordinary pushes only build and test.
 The APK and AAB remain available as the `android-release` workflow artifact.
@@ -76,7 +77,7 @@ commit. Pull requests and non-release pushes keep the default event checkout.
 
 Before uploading, publishing compares the local AAB SHA-256 with bundles already
 in the new Play edit. If the same bundle is already completed on the `internal`
-track, the workflow reports it as deployed and skips upload, track update, and
+track, the workflow reports the existing track configuration and skips upload, track update, and
 commit. If its bundle exists but is not completed on that track, the workflow
 reuses its version code to update and commit the internal release without
 reuploading. It uploads only when no matching bundle exists. This makes a rerun

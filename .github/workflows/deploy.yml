@@ -172,7 +172,7 @@ jobs:
         run: rm -f android/key.properties "$RUNNER_TEMP/upload-keystore.jks"
 
   deploy-android:
-    name: Deploy Android to Google Play (internal)
+    name: Prepare Google Play internal release
     needs: [release, deploy, build-android]
     if: needs.release.outputs.release_created == 'true'
     runs-on: ubuntu-24.04
@@ -204,7 +204,7 @@ jobs:
           create_credentials_file: false
           export_environment_variables: false
 
-      - name: Publish to internal testing
+      - name: Save internal release for manual review
         env:
           GOOGLE_PLAY_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
         shell: bash
@@ -301,7 +301,7 @@ jobs:
               end
             ' <<< "$track_response")
             if [ "$track_completed" = "true" ]; then
-              echo "Version code $existing_version_code is already completed on Google Play internal testing."
+              echo "Version code $existing_version_code is already configured on the internal track. Check Publishing overview for any changes awaiting submission."
               exit 0
             fi
             version_code=$existing_version_code
@@ -324,8 +324,8 @@ jobs:
 
           play_api_request 120 \
             -X POST -H "$auth_header" \
-            "$api/edits/$edit_id:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW" >/dev/null
-          echo "Published version code $version_code to Google Play internal testing."
+            "$api/edits/$edit_id:commit?changesNotSentForReview=true&changesInReviewBehavior=ERROR_IF_IN_REVIEW" >/dev/null
+          echo "Saved internal release (version code $version_code). In Play Console, open Publishing overview and select Send changes for review." >> "$GITHUB_STEP_SUMMARY"
 
   deploy:
     needs: [release, build, build-android]
